@@ -1,0 +1,11 @@
+# Local credentials & secrets (NEVER commit)
+.ftp.env
+.env
+.env.*
+!.env.example
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
