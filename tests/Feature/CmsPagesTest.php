@@ -19,105 +19,92 @@ class CmsPagesTest extends TestCase
         $this->seed(DatabaseSeeder::class);
     }
 
-    public function test_public_cms_pages_render_and_preserve_replica_whatsapp(): void
+    public function test_two_menu_public_pages_render_and_preserve_replica_whatsapp(): void
     {
+        $this->assertEquals(2, CmsPage::count());
+
         // Visit replica URL first to bind TM-00001 into session
         $this->get('/TM-00001')
             ->assertStatus(200)
-            ->assertSee('wa.me/628123456001')
-            ->assertSee('Manfaat &amp; Bahan', false)
-            ->assertSee('Cara Pakai');
+            ->assertSee('Produk &amp; Cara Pakai', false)
+            ->assertSee('Aktivasi &amp; Kemitraan', false)
+            ->assertSee('Download Panduan Cara Pakai Lengkap (PDF)')
+            ->assertSee('wa.me/628123456001');
 
-        foreach (['manfaat-bahan', 'cara-pakai', 'kemitraan', 'faq'] as $slug) {
-            $this->get('/halaman/'.$slug)
-                ->assertStatus(200)
-                ->assertSee('wa.me/628123456001')
-                ->assertSee('TM-00001');
-        }
-
-        $this->get('/halaman/cara-pakai')
+        // Navigate to /aktivasi and ensure replica sponsor + dynamic WA persist
+        $this->get('/aktivasi')
             ->assertStatus(200)
-            ->assertSee('Download Panduan Cara Pakai Lengkap (PDF)');
+            ->assertSee('Hendra Wijaya')
+            ->assertSee('TM-00001')
+            ->assertSee('wa.me/628123456001')
+            ->assertSee('Aktivasi Produk &amp; Program Kemitraan', false);
     }
 
-    public function test_cara_pakai_pdf_download_and_inline_preview_work(): void
+    public function test_panduan_pdf_download_and_inline_preview_work(): void
     {
-        $download = $this->get('/halaman/cara-pakai/download');
+        $download = $this->get('/panduan-pdf');
         $download->assertStatus(200);
         $download->assertHeader('Content-Type', 'application/pdf');
         $content = file_get_contents($download->getFile()->getPathname());
         $this->assertStringStartsWith('%PDF-', $content);
 
-        $inline = $this->get('/halaman/cara-pakai/download?inline=1');
+        $inline = $this->get('/panduan-pdf?inline=1');
         $inline->assertStatus(200);
         $inline->assertHeader('Content-Type', 'application/pdf');
+
+        $bySlug = $this->get('/halaman/beranda/download');
+        $bySlug->assertStatus(200);
+        $bySlug->assertHeader('Content-Type', 'application/pdf');
     }
 
-    public function test_admin_can_manage_cms_pages_sanitize_xss_and_manage_pdf(): void
+    public function test_admin_can_edit_two_cms_pages_sanitize_xss_and_manage_pdf(): void
     {
         $member = User::where('member_code', 'TM-00001')->firstOrFail();
         $admin = User::where('role', 'admin')->firstOrFail();
 
-        // Non-admin blocked
         $this->actingAs($member)->get('/admin/cms')->assertStatus(403);
 
-        // Admin index
         $this->actingAs($admin)->get('/admin/cms')
             ->assertStatus(200)
-            ->assertSee('manfaat-bahan')
-            ->assertSee('cara-pakai');
+            ->assertSee('Produk &amp; Cara Pakai', false)
+            ->assertSee('Aktivasi &amp; Kemitraan', false);
 
-        // Admin edits page with XSS attempt -> script stripped
-        $page = CmsPage::where('slug', 'manfaat-bahan')->firstOrFail();
-        $this->actingAs($admin)->put('/admin/cms/'.$page->id, [
-            'nav_label' => 'Manfaat & Bahan',
-            'title' => 'Manfaat Terupdate',
+        $beranda = CmsPage::where('slug', 'beranda')->firstOrFail();
+        $this->actingAs($admin)->put('/admin/cms/'.$beranda->id, [
+            'nav_label' => 'Produk & Cara Pakai',
+            'title' => 'Terapi Mbahkung Update',
             'subtitle' => 'Subjudul baru',
-            'content' => '<h2>Judul Aman</h2><p onclick="alert(1)">Isi aman</p><script>alert("xss")</script>',
+            'content' => '<h2>Panduan Aman</h2><p onclick="alert(1)">Isi aman</p><script>alert("xss")</script>',
+            'attachment_label' => 'Unduh Panduan Terbaru',
             'sort_order' => 1,
-            'is_published' => '1',
-            'show_in_nav' => '1',
-        ])->assertRedirect('/admin/cms/'.$page->id.'/edit');
+        ])->assertRedirect('/admin/cms/'.$beranda->id.'/edit');
 
-        $this->get('/halaman/manfaat-bahan')
+        $this->get('/')
             ->assertStatus(200)
-            ->assertSee('Manfaat Terupdate')
-            ->assertSee('Judul Aman')
+            ->assertSee('Terapi Mbahkung Update')
+            ->assertSee('Panduan Aman')
+            ->assertSee('Unduh Panduan Terbaru')
             ->assertDontSee('<script>', false)
             ->assertDontSee('onclick=', false);
 
-        // Admin creates custom page with PDF upload, then deletes it
-        $fakePdf = UploadedFile::fake()->create('test-panduan.pdf', 120, 'application/pdf');
-        $this->actingAs($admin)->post('/admin/cms', [
-            'slug' => 'panduan-tambahan',
-            'nav_label' => 'Panduan Extra',
-            'title' => 'Panduan Tambahan',
-            'content' => '<p>Konten tambahan.</p>',
-            'attachment_label' => 'Unduh Panduan Extra',
+        // Upload PDF on kemitraan page then remove it
+        $kemitraan = CmsPage::where('slug', 'kemitraan')->firstOrFail();
+        $fakePdf = UploadedFile::fake()->create('brosur-mitra.pdf', 100, 'application/pdf');
+        $this->actingAs($admin)->put('/admin/cms/'.$kemitraan->id, [
+            'nav_label' => 'Aktivasi & Kemitraan',
+            'title' => $kemitraan->title,
+            'subtitle' => $kemitraan->subtitle,
+            'content' => $kemitraan->content,
+            'attachment_label' => 'Download Brosur Kemitraan',
             'attachment_pdf' => $fakePdf,
-            'sort_order' => 10,
-            'is_published' => '1',
-            'show_in_nav' => '1',
-        ])->assertRedirect('/admin/cms');
+        ])->assertRedirect('/admin/cms/'.$kemitraan->id.'/edit');
 
-        $custom = CmsPage::where('slug', 'panduan-tambahan')->firstOrFail();
-        $this->assertTrue($custom->hasAttachment());
+        $kemitraan->refresh();
+        $this->assertTrue($kemitraan->hasAttachment());
+        $this->get('/aktivasi')->assertStatus(200)->assertSee('Download Brosur Kemitraan');
 
-        $this->get('/halaman/panduan-tambahan')
-            ->assertStatus(200)
-            ->assertSee('Unduh Panduan Extra');
-
-        // Delete PDF attachment
-        $this->actingAs($admin)->delete('/admin/cms/'.$custom->id.'/attachment')->assertRedirect();
-        $custom->refresh();
-        $this->assertFalse($custom->hasAttachment());
-
-        // Core page cannot be deleted
-        $this->actingAs($admin)->delete('/admin/cms/'.$page->id)->assertSessionHas('error');
-        $this->assertDatabaseHas('cms_pages', ['id' => $page->id]);
-
-        // Custom page can be deleted
-        $this->actingAs($admin)->delete('/admin/cms/'.$custom->id)->assertRedirect('/admin/cms');
-        $this->assertDatabaseMissing('cms_pages', ['id' => $custom->id]);
+        $this->actingAs($admin)->delete('/admin/cms/'.$kemitraan->id.'/attachment')->assertRedirect();
+        $kemitraan->refresh();
+        $this->assertFalse($kemitraan->hasAttachment());
     }
 }

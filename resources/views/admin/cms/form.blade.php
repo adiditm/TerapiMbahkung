@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', ($isEdit ? 'Edit Halaman: '.$page->title : 'Tambah Halaman CMS').' — '.$labels['brand_name'])
+@section('title', 'Edit Halaman: '.$page->nav_label.' — '.$labels['brand_name'])
 
 @section('content')
 <div
@@ -20,15 +20,13 @@
 >
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-            <h1 class="text-lg font-extrabold text-[#002B6B]">{{ $isEdit ? 'Edit Halaman: '.$page->nav_label : 'Tambah Halaman CMS Baru' }}</h1>
+            <h1 class="text-lg font-extrabold text-[#002B6B]">Edit Halaman: {{ $page->nav_label }}</h1>
             <p class="text-xs text-slate-500 mt-0.5">Ubah teks, format HTML ringan, serta upload atau ganti dokumen PDF lampiran.</p>
         </div>
         <div class="flex items-center gap-2">
-            @if($isEdit)
-                <a href="{{ $page->slug === 'beranda' ? route('home') : route('cms.show', $page->slug) }}" target="_blank" class="px-3.5 py-2 rounded-xl border border-[#DCE4F0] text-xs font-bold text-[#0066CC] hover:bg-slate-50">
-                    Buka Halaman Publik
-                </a>
-            @endif
+            <a href="{{ $page->slug === 'beranda' ? route('home') : route('activation.form') }}" target="_blank" class="px-3.5 py-2 rounded-xl border border-[#DCE4F0] text-xs font-bold text-[#0066CC] hover:bg-slate-50">
+                Buka Halaman Publik
+            </a>
             <a href="{{ route('admin.cms.index') }}" class="px-3.5 py-2 rounded-xl border border-[#DCE4F0] text-xs font-semibold text-slate-600 hover:bg-slate-50">
                 &larr; Kembali
             </a>
@@ -46,33 +44,22 @@
     @endif
 
     <form
-        action="{{ $isEdit ? route('admin.cms.update', $page) : route('admin.cms.store') }}"
+        action="{{ route('admin.cms.update', $page) }}"
         method="POST"
         enctype="multipart/form-data"
         class="space-y-5"
     >
         @csrf
-        @if($isEdit)
-            @method('PUT')
-        @endif
+        @method('PUT')
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Label Menu Navbar</label>
-                <input name="nav_label" type="text" required value="{{ old('nav_label', $page->nav_label) }}" placeholder="Misal: Cara Pakai" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                <input name="nav_label" type="text" required value="{{ old('nav_label', $page->nav_label) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Slug URL</label>
-                @if($isEdit && $page->isCorePage())
-                    <input type="text" readonly value="{{ $page->slug }}" class="w-full rounded-xl border border-[#DCE4F0] bg-slate-100 px-3 py-2 text-sm font-mono text-slate-600">
-                    <p class="text-[11px] text-slate-400 mt-0.5">Slug halaman inti terkunci.</p>
-                @else
-                    <input name="slug" type="text" required value="{{ old('slug', $page->slug) }}" placeholder="contoh-halaman" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
-                @endif
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Urutan Menu</label>
-                <input name="sort_order" type="number" min="0" max="999" required value="{{ old('sort_order', $page->sort_order ?? 10) }}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
+                <label class="block text-xs font-bold text-slate-700 mb-1">URL Publik</label>
+                <input type="text" readonly value="{{ $page->slug === 'beranda' ? '/' : '/aktivasi' }}" class="w-full rounded-xl border border-[#DCE4F0] bg-slate-100 px-3 py-2 text-sm font-mono text-slate-600">
             </div>
         </div>
 
@@ -126,19 +113,19 @@
 
         <!-- PDF Attachment Manager -->
         <div class="border border-[#DCE4F0] rounded-2xl p-4 bg-[#F4F7FB] space-y-3">
-            <h2 class="text-sm font-extrabold text-[#002B6B]">Lampiran File PDF (Opsional — Misal Panduan Cara Pakai)</h2>
+            <h2 class="text-sm font-extrabold text-[#002B6B]">Lampiran File PDF (Opsional — Panduan Cara Pakai)</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Label Tombol Download</label>
                     <input name="attachment_label" type="text" value="{{ old('attachment_label', $page->attachment_label) }}" placeholder="Download Panduan Cara Pakai Lengkap (PDF)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">{{ $isEdit && $page->hasAttachment() ? 'Ganti File PDF (Maks 10 MB)' : 'Upload File PDF (Maks 10 MB)' }}</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">{{ $page->hasAttachment() ? 'Ganti File PDF (Maks 10 MB)' : 'Upload File PDF (Maks 10 MB)' }}</label>
                     <input name="attachment_pdf" type="file" accept="application/pdf,.pdf" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs">
                 </div>
             </div>
 
-            @if($isEdit && $page->hasAttachment())
+            @if($page->hasAttachment())
                 <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white border border-[#DCE4F0] px-3.5 py-2.5 text-xs">
                     <div>
                         File aktif: <strong class="font-mono text-[#002B6B]">{{ $page->attachment_path }}</strong> ({{ $page->attachmentSizeKb() }} KB)
@@ -156,25 +143,12 @@
             @endif
         </div>
 
-        @if(!($isEdit && $page->slug === 'beranda'))
-            <div class="flex flex-wrap gap-6 text-xs font-semibold text-slate-700">
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="is_published" value="1" @checked(old('is_published', $page->is_published)) class="rounded border-slate-300">
-                    <span>Publikasikan Halaman (Tayang)</span>
-                </label>
-                <label class="inline-flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="show_in_nav" value="1" @checked(old('show_in_nav', $page->show_in_nav)) class="rounded border-slate-300">
-                    <span>Tampilkan Link di Navbar Atas</span>
-                </label>
-            </div>
-        @endif
-
         <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-sm font-bold cursor-pointer">
-            {{ $isEdit ? 'Simpan Perubahan Halaman' : 'Buat Halaman Baru' }}
+            Simpan Perubahan Halaman
         </button>
     </form>
 
-    @if($isEdit && $page->hasAttachment())
+    @if($page->hasAttachment())
         <form id="delete-pdf-form" action="{{ route('admin.cms.attachment.destroy', $page) }}" method="POST" class="hidden">
             @csrf
             @method('DELETE')

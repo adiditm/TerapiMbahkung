@@ -5,6 +5,8 @@
     $waPhone = \App\Services\PhoneNormalizer::normalize((string) ($sponsor->phone ?? '628110000000'));
     $waText = urlencode("Halo {$sponsor->name} ({$sponsor->member_code}), saya ingin konsultasi / memesan produk Terapi Mbahkung.");
     $waUrl = "https://wa.me/{$waPhone}?text={$waText}";
+    $berandaNavLabel = $navPages->firstWhere('slug', 'beranda')?->nav_label ?? 'Produk & Cara Pakai';
+    $kemitraanNavLabel = $navPages->firstWhere('slug', 'kemitraan')?->nav_label ?? 'Aktivasi & Kemitraan';
 @endphp
 <div x-data="{ mobileOpen: false }" class="min-h-screen flex flex-col">
     <header class="sticky top-0 z-40 bg-gradient-to-r from-[#002B6B] to-[#00398A] text-white border-b-2 border-[#C89B3C]/60 shadow-md">
@@ -17,60 +19,50 @@
                 </span>
             </a>
 
-            <!-- Desktop Navigation -->
-            <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold" aria-label="Menu Utama">
-                <a href="{{ route('home') }}" class="px-3 py-1.5 rounded-lg transition {{ request()->routeIs('home', 'replica.*') ? 'bg-white/15 text-white' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
-                    Produk
+            <!-- Desktop 2-Menu Navigation -->
+            <nav class="hidden md:flex items-center gap-1.5 text-sm font-semibold" aria-label="Menu Utama">
+                <a href="{{ route('home') }}" class="px-3.5 py-2 rounded-xl transition {{ request()->routeIs('home', 'replica.*') ? 'bg-white/15 text-white' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                    {{ $berandaNavLabel }}
                 </a>
-                @foreach($navPages as $nav)
-                    <a href="{{ route('cms.show', $nav->slug) }}" class="px-3 py-1.5 rounded-lg transition {{ request()->is('halaman/'.$nav->slug.'*') ? 'bg-white/15 text-white' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
-                        {{ $nav->nav_label }}
-                    </a>
-                @endforeach
+                <a href="{{ route('activation.form') }}" class="px-3.5 py-2 rounded-xl transition {{ request()->routeIs('activation.*') ? 'bg-white/15 text-white' : 'text-slate-200 hover:text-white hover:bg-white/10' }}">
+                    {{ $kemitraanNavLabel }}
+                </a>
             </nav>
 
-            <!-- Desktop Actions -->
-            <div class="hidden lg:flex items-center gap-2 shrink-0">
-                <a href="{{ route('home') }}#aktivasi" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white shadow-sm">
-                    Aktivasi Kode
-                </a>
+            <!-- Desktop Action -->
+            <div class="hidden md:flex items-center gap-2 shrink-0">
                 @auth
-                    <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('member.dashboard') }}" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-white text-[#002B6B] hover:bg-slate-100 shadow-sm">
+                    <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('member.dashboard') }}" class="text-xs font-bold px-4 py-2 rounded-xl bg-white text-[#002B6B] hover:bg-slate-100 shadow-sm">
                         Dashboard
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20">
+                    <a href="{{ route('login') }}" class="text-xs font-semibold px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20">
                         Masuk {{ $labels['member'] }}
                     </a>
                 @endauth
             </div>
 
             <!-- Mobile Hamburger -->
-            <button type="button" @click="mobileOpen = !mobileOpen" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer" aria-label="Toggle Menu">
+            <button type="button" @click="mobileOpen = !mobileOpen" class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer" aria-label="Toggle Menu">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
         </div>
 
         <!-- Mobile Drawer -->
-        <div x-show="mobileOpen" x-cloak class="lg:hidden border-t border-white/15 bg-[#002357] px-4 py-3 space-y-1 text-sm font-semibold">
+        <div x-show="mobileOpen" x-cloak class="md:hidden border-t border-white/15 bg-[#002357] px-4 py-3 space-y-1.5 text-sm font-semibold">
             <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('home', 'replica.*') ? 'bg-white/15 text-white' : 'text-slate-200' }}">
-                Produk &amp; Aktivasi
+                {{ $berandaNavLabel }}
             </a>
-            @foreach($navPages as $nav)
-                <a href="{{ route('cms.show', $nav->slug) }}" class="block px-3 py-2 rounded-lg {{ request()->is('halaman/'.$nav->slug.'*') ? 'bg-white/15 text-white' : 'text-slate-200' }}">
-                    {{ $nav->nav_label }}
-                </a>
-            @endforeach
-            <div class="pt-2 flex gap-2">
-                <a href="{{ route('home') }}#aktivasi" class="flex-1 text-center text-xs font-bold py-2.5 rounded-xl bg-[#15803D] text-white">
-                    Aktivasi Kode
-                </a>
+            <a href="{{ route('activation.form') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('activation.*') ? 'bg-white/15 text-white' : 'text-slate-200' }}">
+                {{ $kemitraanNavLabel }}
+            </a>
+            <div class="pt-2">
                 @auth
-                    <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('member.dashboard') }}" class="flex-1 text-center text-xs font-bold py-2.5 rounded-xl bg-white text-[#002B6B]">
+                    <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('member.dashboard') }}" class="block text-center text-xs font-bold py-2.5 rounded-xl bg-white text-[#002B6B]">
                         Dashboard
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="flex-1 text-center text-xs font-bold py-2.5 rounded-xl bg-white/15 text-white border border-white/20">
+                    <a href="{{ route('login') }}" class="block text-center text-xs font-bold py-2.5 rounded-xl bg-white/15 text-white border border-white/20">
                         Masuk {{ $labels['member'] }}
                     </a>
                 @endauth
@@ -83,7 +75,7 @@
     </div>
 
     <footer class="bg-[#001F4D] text-slate-300 border-t border-white/10 mt-12">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
             <div>
                 <div class="font-extrabold text-white text-sm">{{ $labels['brand_name'] }}</div>
                 <p class="text-slate-400 mt-1">
@@ -92,10 +84,8 @@
                 </p>
             </div>
             <div class="flex flex-wrap gap-4 font-semibold">
-                <a href="{{ route('home') }}" class="hover:text-white">Produk</a>
-                @foreach($navPages as $nav)
-                    <a href="{{ route('cms.show', $nav->slug) }}" class="hover:text-white">{{ $nav->nav_label }}</a>
-                @endforeach
+                <a href="{{ route('home') }}" class="hover:text-white">{{ $berandaNavLabel }}</a>
+                <a href="{{ route('activation.form') }}" class="hover:text-white">{{ $kemitraanNavLabel }}</a>
                 <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="text-emerald-300 hover:text-emerald-200">Konsultasi WA</a>
             </div>
         </div>

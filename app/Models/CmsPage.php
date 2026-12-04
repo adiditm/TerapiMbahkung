@@ -9,10 +9,7 @@ class CmsPage extends Model
 {
     public const CORE_SLUGS = [
         'beranda',
-        'manfaat-bahan',
-        'cara-pakai',
         'kemitraan',
-        'faq',
     ];
 
     protected $fillable = [

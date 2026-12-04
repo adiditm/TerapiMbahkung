@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\CmsPageService;
 use App\Services\MatahariNetworkService;
 use App\Services\RuleConfigService;
@@ -18,24 +19,15 @@ class PublicReplicaController extends Controller
 
     public function index(Request $request): View
     {
-        $refParam = trim((string) $request->query('ref', ''));
-        if ($refParam !== '') {
-            $sponsor = $this->network->resolveSponsor($refParam);
-            $request->session()->put('replica_sponsor_code', $sponsor->member_code);
-        } else {
-            $sessionRef = (string) $request->session()->get('replica_sponsor_code', '');
-            $sponsor = $this->network->resolveSponsor($sessionRef);
-        }
+        $sponsor = $this->resolveActiveSponsor($request);
+        $page = $this->cms->getBySlug('beranda');
 
-        $homePage = $this->cms->getBySlug('beranda');
-
-        return view('public.replica', [
+        return view('public.product', [
             'sponsor' => $sponsor,
-            'prefillCode' => strtoupper(trim((string) $request->query('code', ''))),
             'labels' => $this->rules->labels(),
+            'page' => $page,
+            'safeContent' => $page ? $this->cms->sanitizeHtml($page->content) : '',
             'navPages' => $this->cms->getNavPages(),
-            'homePage' => $homePage,
-            'homeSafeContent' => $homePage ? $this->cms->sanitizeHtml($homePage->content) : null,
             'isReplicaUrl' => false,
         ]);
     }
@@ -48,15 +40,14 @@ class PublicReplicaController extends Controller
         }
 
         $request->session()->put('replica_sponsor_code', $member->member_code);
-        $homePage = $this->cms->getBySlug('beranda');
+        $page = $this->cms->getBySlug('beranda');
 
-        return view('public.replica', [
+        return view('public.product', [
             'sponsor' => $member,
-            'prefillCode' => strtoupper(trim((string) $request->query('code', ''))),
             'labels' => $this->rules->labels(),
+            'page' => $page,
+            'safeContent' => $page ? $this->cms->sanitizeHtml($page->content) : '',
             'navPages' => $this->cms->getNavPages(),
-            'homePage' => $homePage,
-            'homeSafeContent' => $homePage ? $this->cms->sanitizeHtml($homePage->content) : null,
             'isReplicaUrl' => true,
         ]);
     }
@@ -64,5 +55,35 @@ class PublicReplicaController extends Controller
     public function shortReplica(Request $request, string $member_code): View
     {
         return $this->replica($request, $member_code);
+    }
+
+    public function activation(Request $request): View
+    {
+        $sponsor = $this->resolveActiveSponsor($request);
+        $page = $this->cms->getBySlug('kemitraan');
+
+        return view('public.activation', [
+            'sponsor' => $sponsor,
+            'prefillCode' => strtoupper(trim((string) $request->query('code', ''))),
+            'labels' => $this->rules->labels(),
+            'page' => $page,
+            'safeContent' => $page ? $this->cms->sanitizeHtml($page->content) : '',
+            'navPages' => $this->cms->getNavPages(),
+        ]);
+    }
+
+    private function resolveActiveSponsor(Request $request): User
+    {
+        $refParam = trim((string) $request->query('ref', ''));
+        if ($refParam !== '') {
+            $sponsor = $this->network->resolveSponsor($refParam);
+            $request->session()->put('replica_sponsor_code', $sponsor->member_code);
+
+            return $sponsor;
+        }
+
+        $sessionRef = (string) $request->session()->get('replica_sponsor_code', '');
+
+        return $this->network->resolveSponsor($sessionRef);
     }
 }
