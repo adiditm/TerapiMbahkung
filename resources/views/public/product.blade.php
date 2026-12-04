@@ -82,7 +82,7 @@
             </div>
         @endif
 
-        <article class="bg-white border border-[#DCE4F0] rounded-2xl p-6 sm:p-8 shadow-sm">
+        <article class="bg-white border border-[#DCE4F0] rounded-2xl p-6 sm:p-8 shadow-sm overflow-hidden min-w-0">
             <div class="cms-prose">
                 {!! $safeContent !!}
             </div>

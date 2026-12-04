@@ -80,16 +80,23 @@ class CmsPagesTest extends TestCase
             'nav_label' => 'Produk & Cara Pakai',
             'title' => 'Terapi Mbahkung Update',
             'subtitle' => 'Subjudul baru',
-            'content' => '<h2>Panduan Aman</h2><p onclick="alert(1)">Isi aman</p><script>alert("xss")</script>',
+            'content' => "<h2>Panduan&nbsp;Aman</h2><p onclick=\"alert(1)\">Isi\xC2\xA0aman</p><script>alert(\"xss\")</script>",
             'attachment_label' => 'Unduh Panduan Terbaru',
             'sort_order' => 1,
         ])->assertRedirect('/admin/cms/'.$beranda->id.'/edit');
+
+        $beranda->refresh();
+        $this->assertStringNotContainsString('&nbsp;', $beranda->content);
+        $this->assertStringNotContainsString("\xC2\xA0", $beranda->content);
 
         $this->get('/')
             ->assertStatus(200)
             ->assertSee('Terapi Mbahkung Update')
             ->assertSee('Panduan Aman')
+            ->assertSee('Isi aman')
             ->assertSee('Unduh Panduan Terbaru')
+            ->assertDontSee('&nbsp;', false)
+            ->assertDontSee("\xC2\xA0", false)
             ->assertDontSee('<script>', false)
             ->assertDontSee('onclick=', false);
 

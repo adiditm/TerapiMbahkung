@@ -2,8 +2,14 @@ import Alpine from 'alpinejs';
 import Quill from 'quill';
 import 'quill/dist/quill.snow.css';
 
-function formatHtmlForCode(html) {
+function cleanQuillHtml(html) {
     return (html || '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/\u00A0/g, ' ');
+}
+
+function formatHtmlForCode(html) {
+    return cleanQuillHtml(html)
         .replace(/>\s*</g, '><')
         .replace(/(<\/(?:h2|h3|h4|p|ul|ol|blockquote)>)/gi, '$1\n')
         .replace(/(<(?:ul|ol)>)/gi, '$1\n')
@@ -69,11 +75,11 @@ Alpine.data('cmsWysiwygEditor', () => {
                 });
 
                 loadHtmlIntoQuill(this.html);
-                this.html = quill.getSemanticHTML();
+                this.html = cleanQuillHtml(quill.getSemanticHTML());
 
                 quill.on('text-change', () => {
                     if (!syncingFromCode && this.mode === 'wysiwyg') {
-                        this.html = quill.getSemanticHTML();
+                        this.html = cleanQuillHtml(quill.getSemanticHTML());
                     }
                 });
             });
@@ -100,7 +106,7 @@ Alpine.data('cmsWysiwygEditor', () => {
 
         syncBeforeSubmit() {
             if (this.mode === 'wysiwyg' && quill) {
-                this.html = quill.getSemanticHTML();
+                this.html = cleanQuillHtml(quill.getSemanticHTML());
             }
         },
     };

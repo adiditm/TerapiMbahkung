@@ -56,6 +56,11 @@ class CmsPageService
         $clean = preg_replace('/\s+on[a-z]+\s*=\s*(?:"[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean) ?? '';
         $clean = preg_replace('/\b(href|src)\s*=\s*(["\'])\s*(?:javascript|vbscript|data)\s*:.*?\2/i', '$1=$2#$2', $clean) ?? '';
 
+        // Replace non-breaking spaces emitted by WYSIWYG editors (e.g. Quill) so prose wraps naturally
+        $clean = str_ireplace(['&nbsp;', '&#160;', '&#xa0;'], ' ', $clean);
+        $clean = str_replace("\xC2\xA0", ' ', $clean);
+        $clean = preg_replace('/[ \t]{2,}/', ' ', $clean) ?? $clean;
+
         return trim($clean);
     }
 

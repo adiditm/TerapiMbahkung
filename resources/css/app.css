@@ -40,6 +40,19 @@ body {
     color: #1E293B;
     font-size: 0.975rem;
     line-height: 1.75;
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.cms-prose p,
+.cms-prose li,
+.cms-prose h2,
+.cms-prose h3,
+.cms-prose blockquote {
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
 }
 
 .cms-prose > :first-child {
