@@ -70,6 +70,12 @@ class CmsPagesTest extends TestCase
             ->assertSee('Aktivasi &amp; Kemitraan', false);
 
         $beranda = CmsPage::where('slug', 'beranda')->firstOrFail();
+        $this->actingAs($admin)->get('/admin/cms/'.$beranda->id.'/edit')
+            ->assertStatus(200)
+            ->assertSee('cmsWysiwygEditor')
+            ->assertSee('Visual (WYSIWYG)')
+            ->assertSee('Edit Kode HTML (Opsional)');
+
         $this->actingAs($admin)->put('/admin/cms/'.$beranda->id, [
             'nav_label' => 'Produk & Cara Pakai',
             'title' => 'Terapi Mbahkung Update',

@@ -163,3 +163,84 @@ body {
     border-color: #0D9488;
     box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
 }
+
+/* ========================================================= */
+/* Admin CMS WYSIWYG (Quill 2 Snow + Blue-Green Theme)       */
+/* ========================================================= */
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow {
+    border: 0;
+    border-bottom: 1px solid #BCE0E5;
+    background: linear-gradient(90deg, #E3F3F7 0%, #E4F6F0 100%);
+    padding: 0.55rem 0.75rem;
+}
+
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow .ql-stroke {
+    stroke: #063954;
+}
+
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow .ql-fill {
+    fill: #063954;
+}
+
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow .ql-picker {
+    color: #063954;
+    font-weight: 600;
+}
+
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow button:hover .ql-stroke,
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow button.ql-active .ql-stroke,
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow .ql-picker-label:hover .ql-stroke,
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow .ql-picker-label.ql-active .ql-stroke {
+    stroke: #0F766E;
+}
+
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow button:hover .ql-fill,
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow button.ql-active .ql-fill {
+    fill: #0F766E;
+}
+
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow button.ql-active,
+.cms-wysiwyg-wrap .ql-toolbar.ql-snow button:hover {
+    background-color: rgba(15, 118, 110, 0.12);
+    border-radius: 0.375rem;
+}
+
+.cms-wysiwyg-wrap .ql-container.ql-snow {
+    border: 0;
+    font-family: var(--font-sans);
+    font-size: 0.96rem;
+    background: #FFFFFF;
+}
+
+.cms-wysiwyg-wrap .ql-editor {
+    min-height: 320px;
+    padding: 1.15rem 1.25rem;
+    color: #1E293B;
+    line-height: 1.7;
+}
+
+.cms-wysiwyg-wrap .ql-editor h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #063954;
+    margin: 1rem 0 0.5rem;
+}
+
+.cms-wysiwyg-wrap .ql-editor h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0B4F6C;
+    margin: 0.85rem 0 0.4rem;
+}
+
+.cms-wysiwyg-wrap .ql-editor p {
+    margin-bottom: 0.75rem;
+}
+
+.cms-wysiwyg-wrap .ql-editor blockquote {
+    border-left: 4px solid #C89B3C;
+    background: #FEF7E6;
+    padding: 0.7rem 1rem;
+    margin: 0.85rem 0;
+    border-radius: 0 0.5rem 0.5rem 0;
+}
