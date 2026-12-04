@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ActivationController;
 use App\Http\Controllers\Admin\ActivationCodeController as AdminCodeController;
+use App\Http\Controllers\Admin\CmsPageController as AdminCmsController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\MemberController as AdminMemberController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
@@ -12,15 +13,19 @@ use App\Http\Controllers\Member\BonusController as MemberBonusController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboardController;
 use App\Http\Controllers\Member\NetworkController as MemberNetworkController;
 use App\Http\Controllers\Member\ProfileController as MemberProfileController;
+use App\Http\Controllers\PublicCmsController;
 use App\Http\Controllers\PublicReplicaController;
 use Illuminate\Support\Facades\Route;
 
-// Public Landing & Replica Routes
+// Public Landing, CMS Pages & Replica Routes
 Route::get('/', [PublicReplicaController::class, 'index'])->name('home');
 Route::get('/ref/{member_code}', [PublicReplicaController::class, 'replica'])->name('replica.ref');
 Route::get('/aktivasi', [PublicReplicaController::class, 'index'])->name('activation.form');
 Route::post('/aktivasi', [ActivationController::class, 'store'])->name('activation.store');
 Route::get('/aktivasi/sukses', [ActivationController::class, 'success'])->name('activation.success');
+
+Route::get('/halaman/{slug}', [PublicCmsController::class, 'show'])->name('cms.show');
+Route::get('/halaman/{slug}/download', [PublicCmsController::class, 'download'])->name('cms.download');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -67,6 +72,14 @@ Route::prefix('admin')
         Route::get('/laporan/transfer/export', [AdminReportController::class, 'exportTransfer'])->name('reports.transfer.export');
         Route::post('/laporan/transfer/mark-paid', [AdminReportController::class, 'markPaid'])->name('reports.transfer.mark-paid');
 
+        Route::get('/cms', [AdminCmsController::class, 'index'])->name('cms.index');
+        Route::get('/cms/create', [AdminCmsController::class, 'create'])->name('cms.create');
+        Route::post('/cms', [AdminCmsController::class, 'store'])->name('cms.store');
+        Route::get('/cms/{cmsPage}/edit', [AdminCmsController::class, 'edit'])->name('cms.edit');
+        Route::put('/cms/{cmsPage}', [AdminCmsController::class, 'update'])->name('cms.update');
+        Route::delete('/cms/{cmsPage}', [AdminCmsController::class, 'destroy'])->name('cms.destroy');
+        Route::delete('/cms/{cmsPage}/attachment', [AdminCmsController::class, 'destroyAttachment'])->name('cms.attachment.destroy');
+
         Route::get('/rules', [AdminRuleController::class, 'edit'])->name('rules.edit');
         Route::put('/rules', [AdminRuleController::class, 'update'])->name('rules.update');
 
@@ -76,5 +89,5 @@ Route::prefix('admin')
 
 // Short Replica URL (must remain last)
 Route::get('/{member_code}', [PublicReplicaController::class, 'shortReplica'])
-    ->where('member_code', '^(?!admin|member|login|logout|ref|aktivasi|up|storage|build|images|favicon\.ico|robots\.txt)[A-Za-z0-9_-]{3,24}$')
+    ->where('member_code', '^(?!admin|member|login|logout|ref|aktivasi|halaman|up|storage|build|images|favicon\.ico|robots\.txt)[A-Za-z0-9_-]{3,24}$')
     ->name('replica.short');

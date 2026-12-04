@@ -30,3 +30,5 @@ Thumbs.db
 /storage/framework/views/*.php
 /storage/logs/*.log
 /bootstrap/cache/*.php
+/storage/app/cms/*
+!/storage/app/cms/.gitignore

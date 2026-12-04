@@ -62,7 +62,10 @@
                 <a href="{{ route('admin.reports.transfer') }}" class="block px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.reports.transfer*') ? 'bg-[#EBF4FF] text-[#002B6B]' : 'text-slate-600 hover:bg-slate-50' }}">
                     Report Transfer Gabungan
                 </a>
-                <div class="pt-2 pb-1 px-3 text-[11px] uppercase tracking-wider text-slate-400 font-bold">Sistem</div>
+                <div class="pt-2 pb-1 px-3 text-[11px] uppercase tracking-wider text-slate-400 font-bold">Konten &amp; Sistem</div>
+                <a href="{{ route('admin.cms.index') }}" class="block px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.cms.*') ? 'bg-[#EBF4FF] text-[#002B6B]' : 'text-slate-600 hover:bg-slate-50' }}">
+                    Kelola Halaman (CMS)
+                </a>
                 <a href="{{ route('admin.rules.edit') }}" class="block px-3 py-2.5 rounded-xl transition {{ request()->routeIs('admin.rules.*') ? 'bg-[#EBF4FF] text-[#002B6B]' : 'text-slate-600 hover:bg-slate-50' }}">
                     Setting Nilai (Rules Config)
                 </a>

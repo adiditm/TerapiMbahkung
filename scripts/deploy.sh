@@ -105,6 +105,7 @@ rsync -a \
 
 mkdir -p \
   "$STAGING_DIR/app/storage/app/public" \
+  "$STAGING_DIR/app/storage/app/cms" \
   "$STAGING_DIR/app/storage/framework/cache/data" \
   "$STAGING_DIR/app/storage/framework/sessions" \
   "$STAGING_DIR/app/storage/framework/views" \
@@ -321,7 +322,7 @@ try {
 
     // 1. Deploy app outside public_html (preserve storage logs/uploads if any)
     copyTree($extractTmp . '/app', $appDir, ['storage'], true);
-    foreach (['storage', 'storage/app', 'storage/app/public', 'storage/framework', 'storage/framework/cache', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'] as $d) {
+    foreach (['storage', 'storage/app', 'storage/app/public', 'storage/app/cms', 'storage/framework', 'storage/framework/cache', 'storage/framework/cache/data', 'storage/framework/sessions', 'storage/framework/views', 'storage/logs', 'bootstrap/cache'] as $d) {
         $p = $appDir . '/' . $d;
         if (!is_dir($p)) @mkdir($p, 0775, true);
         @chmod($p, 0775);

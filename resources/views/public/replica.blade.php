@@ -1,32 +1,14 @@
-@extends('layouts.app')
+@extends('layouts.public')
 
-@section('title', ($labels['brand_name'] ?? 'Terapi Mbahkung').' — Aktivasi Kode Produk & Pendaftaran '.$labels['member'])
+@section('title', ($homePage?->title ?: $labels['brand_name']).' — Aktivasi Kode Produk & Pendaftaran '.$labels['member'])
 
-@section('body')
-<header class="sticky top-0 z-40 bg-gradient-to-r from-[#002B6B] to-[#00398A] text-white border-b-2 border-[#C89B3C]/60 shadow-md">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-        <a href="{{ route('home') }}" class="flex items-center gap-3">
-            <span class="w-10 h-10 rounded-xl bg-[#0D3B2E] border border-[#C89B3C] flex items-center justify-center font-extrabold text-amber-200 text-sm shadow">TM</span>
-            <span>
-                <span class="block font-extrabold text-base tracking-tight">{{ $labels['brand_name'] }}</span>
-                <span class="block text-xs text-slate-300">{{ $labels['brand_tagline'] }}</span>
-            </span>
-        </a>
-        <div class="flex items-center gap-2.5">
-            @auth
-                <a href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('member.dashboard') }}" class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl bg-white text-[#002B6B] hover:bg-slate-100 shadow-sm">
-                    Ke Dashboard
-                </a>
-            @else
-                <a href="{{ route('login') }}" class="text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20">
-                    Masuk Area {{ $labels['member'] }}
-                </a>
-            @endauth
-        </div>
-    </div>
-</header>
-
-<main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+@section('content')
+@php
+    $waPhone = \App\Services\PhoneNormalizer::normalize((string) ($sponsor->phone ?? '628110000000'));
+    $waText = urlencode("Halo {$sponsor->name} ({$sponsor->member_code}), saya ingin memesan atau berkonsultasi mengenai produk Terapi Mbahkung.");
+    $waUrl = "https://wa.me/{$waPhone}?text={$waText}";
+@endphp
+<main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
     <div class="grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-6 items-start">
         <!-- Left Hero Product Panel -->
         <section class="rounded-2xl bg-gradient-to-br from-[#002B6B] via-[#003D99] to-[#0052A3] text-white p-6 sm:p-8 shadow-lg border border-white/10 flex flex-col justify-between gap-6">
@@ -35,10 +17,10 @@
                     {{ $labels['brand_tagline'] }}
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight mb-3">
-                    {{ $labels['brand_name'] }} — Solusi Herbal Alami &amp; Kemitraan Resmi
+                    {{ $homePage?->title ?: $labels['brand_name'].' — Minyak Herbal Perawatan Pria Dewasa' }}
                 </h1>
                 <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
-                    Diformulasikan secara tradisional untuk kebugaran dan vitalitas optimal. Daftarkan kode keaslian yang tertera pada kemasan untuk mengaktifkan akun {{ $labels['member'] }} dan mendapatkan URL replika pribadi Anda.
+                    {{ $homePage?->subtitle ?: 'Racikan herbal tradisional alami untuk kebugaran, kelancaran sirkulasi lokal, dan keharmonisan rumah tangga dengan privasi terjaga.' }}
                 </p>
 
                 <div class="mt-6 rounded-2xl bg-[#001B44]/55 border border-white/15 p-4 flex items-center justify-center">
@@ -48,26 +30,43 @@
                         class="max-h-72 w-auto object-contain rounded-xl drop-shadow-xl"
                     >
                 </div>
+
+                @if(!empty($homeSafeContent))
+                    <div class="mt-4 text-xs sm:text-sm text-slate-200 leading-relaxed opacity-95">
+                        {!! $homeSafeContent !!}
+                    </div>
+                @endif
             </div>
 
-            <div class="grid grid-cols-3 gap-3 text-center text-xs">
-                <div class="rounded-xl bg-white/10 border border-white/10 p-3">
-                    <div class="font-bold text-amber-200 mb-0.5">Bahan Alami</div>
-                    <div class="text-slate-200">Racikan Pilihan</div>
+            <div class="space-y-4">
+                <div class="flex flex-wrap gap-2.5">
+                    <a href="{{ $waUrl }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-xs sm:text-sm font-bold shadow">
+                        Pesan / Konsultasi via WA ({{ $sponsor->member_code }})
+                    </a>
+                    <a href="{{ route('cms.show', 'cara-pakai') }}" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold border border-white/20">
+                        Panduan Cara Pakai + PDF
+                    </a>
                 </div>
-                <div class="rounded-xl bg-white/10 border border-white/10 p-3">
-                    <div class="font-bold text-amber-200 mb-0.5">Kode Segel</div>
-                    <div class="text-slate-200">Verifikasi Asli</div>
-                </div>
-                <div class="rounded-xl bg-white/10 border border-white/10 p-3">
-                    <div class="font-bold text-amber-200 mb-0.5">Web Replika</div>
-                    <div class="text-slate-200">Otomatis Aktif</div>
+
+                <div class="grid grid-cols-3 gap-3 text-center text-xs">
+                    <div class="rounded-xl bg-white/10 border border-white/10 p-3">
+                        <div class="font-bold text-amber-200 mb-0.5">Bahan Alami</div>
+                        <div class="text-slate-200">Pemakaian Luar</div>
+                    </div>
+                    <div class="rounded-xl bg-white/10 border border-white/10 p-3">
+                        <div class="font-bold text-amber-200 mb-0.5">Privasi Aman</div>
+                        <div class="text-slate-200">Kemasan Polos</div>
+                    </div>
+                    <div class="rounded-xl bg-white/10 border border-white/10 p-3">
+                        <div class="font-bold text-amber-200 mb-0.5">Kode Segel</div>
+                        <div class="text-slate-200">Cek Keaslian</div>
+                    </div>
                 </div>
             </div>
         </section>
 
         <!-- Right Simple Activation Form -->
-        <section x-data="{ editingRef: false }" class="bg-white border border-[#DCE4F0] rounded-2xl p-6 sm:p-7 shadow-md">
+        <section id="aktivasi" x-data="{ editingRef: false }" class="bg-white border border-[#DCE4F0] rounded-2xl p-6 sm:p-7 shadow-md scroll-mt-24">
             <div class="mb-5">
                 <span class="inline-block text-[11px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-[#FEF7E6] text-[#926815] border border-[#C89B3C]/40 mb-2">
                     Langkah Mudah &bull; 30 Detik
@@ -209,5 +208,31 @@
             </p>
         </section>
     </div>
+
+    <!-- Quick Navigation Cards to CMS Information Pages -->
+    @if($navPages->isNotEmpty())
+        <section class="pt-2">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-[#002B6B] mb-3">Informasi Lengkap Produk &amp; Kemitraan</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                @foreach($navPages as $nav)
+                    <a href="{{ route('cms.show', $nav->slug) }}" class="group bg-white border border-[#DCE4F0] hover:border-[#0066CC] rounded-2xl p-5 shadow-sm transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#EBF4FF] text-[#002B6B]">{{ $nav->nav_label }}</span>
+                                @if($nav->hasAttachment())
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">PDF</span>
+                                @endif
+                            </div>
+                            <h3 class="text-sm font-extrabold text-slate-900 group-hover:text-[#0066CC]">{{ $nav->title }}</h3>
+                            @if($nav->subtitle)
+                                <p class="text-xs text-slate-500 mt-1 line-clamp-2">{{ $nav->subtitle }}</p>
+                            @endif
+                        </div>
+                        <span class="mt-3 text-xs font-bold text-[#0066CC] group-hover:underline">Baca selengkapnya &rarr;</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
 </main>
 @endsection

@@ -15,7 +15,10 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call(RuleConfigSeeder::class);
+        $this->call([
+            RuleConfigSeeder::class,
+            CmsPageSeeder::class,
+        ]);
 
         $passwordHash = Hash::make('Password123!');
         $now = now();
