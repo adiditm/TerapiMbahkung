@@ -27,3 +27,6 @@ Thumbs.db
 .nova/
 .zed/
 .phpunit.result.cache
+/storage/framework/views/*.php
+/storage/logs/*.log
+/bootstrap/cache/*.php

@@ -335,6 +335,7 @@ try {
         rrmdir($publicDir . '/build');
     }
     copyTree($extractTmp . '/public', $publicDir, $preservePublic, false);
+    @unlink($publicDir . '/index.html');
     $report['steps'][] = 'public_synced';
 
     // 3. Boot Laravel Console Kernel & run migrations / caches
@@ -401,4 +402,3 @@ echo "Remote deploy response: $RESP"
 
 php -r '$d = json_decode($argv[1], true); if (!$d || empty($d["ok"])) { fwrite(STDERR, "Deploy failed!\n"); exit(1); }' "$RESP"
 echo "==> Deploy to $TARGET ($SITE_URL) SUCCEEDED!"
-BASHEOF
