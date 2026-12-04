@@ -130,3 +130,36 @@ body {
     color: #002B6B;
     font-weight: 700;
 }
+
+/* ========================================================= */
+/* Portal Theme: Elegant Blue-Green (Ocean Navy -> Teal)     */
+/* ========================================================= */
+.portal-shell {
+    background: linear-gradient(160deg, #EBF7F5 0%, #EEF5FC 50%, #F2FAF8 100%);
+}
+
+.portal-shell main > div.bg-white,
+.portal-shell main > div > div.bg-white,
+.portal-shell main form > div.bg-white,
+.portal-shell .portal-card {
+    border-color: #C5E1E5;
+    box-shadow: 0 10px 26px -14px rgba(6, 47, 79, 0.16);
+}
+
+.portal-shell table thead {
+    background: linear-gradient(90deg, #E3F3F7 0%, #E4F6F0 100%);
+    color: #063954;
+    border-bottom-color: #BCE0E5;
+}
+
+.portal-shell table tbody tr:hover {
+    background-color: #EFFAF8;
+}
+
+.portal-shell input:not([type="checkbox"]):not([type="radio"]):not([readonly]):focus,
+.portal-shell select:focus,
+.portal-shell textarea:focus {
+    outline: none;
+    border-color: #0D9488;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+}
