@@ -120,4 +120,24 @@ class CmsPagesTest extends TestCase
         $kemitraan->refresh();
         $this->assertFalse($kemitraan->hasAttachment());
     }
+
+    public function test_brand_logo_image_renders_on_public_login_and_admin_pages(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('images/logo-tm.png', false)
+            ->assertDontSee('>TM<', false);
+
+        $this->get('/login')
+            ->assertStatus(200)
+            ->assertSee('images/logo-tm.png', false)
+            ->assertDontSee('>TM<', false);
+
+        $this->actingAs($admin)->get('/admin/cms')
+            ->assertStatus(200)
+            ->assertSee('images/logo-tm.png', false)
+            ->assertDontSee('>TM<', false);
+    }
 }

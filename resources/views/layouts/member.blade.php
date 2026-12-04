@@ -9,7 +9,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 </button>
                 <a href="{{ route('member.dashboard') }}" class="flex items-center gap-2.5">
-                    <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 border border-emerald-200/50 flex items-center justify-center font-extrabold text-white text-sm shadow">TM</span>
+                    <img src="{{ asset('images/logo-tm.png') }}" alt="{{ $labels['brand_name'] ?? 'Terapi Mbahkung' }}" width="40" height="40" class="w-10 h-10 rounded-xl object-cover border border-amber-300/60 shadow-md shrink-0 bg-[#0D3B2E]">
                     <span>
                         <span class="block font-extrabold text-sm sm:text-base leading-tight">{{ $labels['brand_name'] ?? 'Terapi Mbahkung' }}</span>
                         <span class="block text-[11px] text-teal-100">Area {{ $labels['member'] ?? 'Mitra' }}</span>

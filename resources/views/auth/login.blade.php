@@ -7,7 +7,7 @@
     <section class="w-full max-w-md bg-white border border-[#C5E1E5] rounded-2xl shadow-lg overflow-hidden">
         <div class="bg-gradient-to-r from-[#062F4F] via-[#0B4F6C] to-[#0F766E] text-white px-6 py-5 border-b-2 border-emerald-300/40">
             <div class="flex items-center gap-3">
-                <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 border border-emerald-200/50 flex items-center justify-center font-extrabold text-white text-sm shadow">TM</span>
+                <img src="{{ asset('images/logo-tm.png') }}" alt="{{ $labels['brand_name'] ?? 'Terapi Mbahkung' }}" width="44" height="44" class="w-11 h-11 rounded-xl object-cover border border-amber-300/60 shadow-md shrink-0 bg-[#0D3B2E]">
                 <div>
                     <h1 class="text-lg font-extrabold">{{ $labels['brand_name'] ?? 'Terapi Mbahkung' }}</h1>
                     <p class="text-xs text-teal-100">Masuk ke Area {{ $labels['member'] ?? 'Mitra' }} atau Panel Admin</p>

@@ -12,7 +12,7 @@
     <header class="sticky top-0 z-40 bg-gradient-to-r from-[#002B6B] to-[#00398A] text-white border-b-2 border-[#C89B3C]/60 shadow-md">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 shrink-0">
-                <span class="w-9 h-9 rounded-xl bg-[#0D3B2E] border border-[#C89B3C] flex items-center justify-center font-extrabold text-amber-200 text-xs sm:text-sm shadow">TM</span>
+                <img src="{{ asset('images/logo-tm.png') }}" alt="{{ $labels['brand_name'] }}" width="40" height="40" class="w-10 h-10 rounded-xl object-cover border border-[#C89B3C]/80 shadow-md shrink-0 bg-[#0D3B2E]">
                 <span>
                     <span class="block font-extrabold text-sm sm:text-base tracking-tight leading-tight">{{ $labels['brand_name'] }}</span>
                     <span class="hidden sm:block text-[11px] text-slate-300">{{ $labels['brand_tagline'] }}</span>
@@ -76,12 +76,15 @@
 
     <footer class="bg-[#001F4D] text-slate-300 border-t border-white/10 mt-12">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs">
-            <div>
-                <div class="font-extrabold text-white text-sm">{{ $labels['brand_name'] }}</div>
-                <p class="text-slate-400 mt-1">
-                    {{ $labels['brand_tagline'] }} &bull; Dilayani melalui {{ $labels['sponsor'] }}:
-                    <strong class="text-amber-200">{{ $sponsor->name }} ({{ $sponsor->member_code }})</strong>
-                </p>
+            <div class="flex items-start gap-3">
+                <img src="{{ asset('images/logo-tm.png') }}" alt="{{ $labels['brand_name'] }}" width="36" height="36" class="w-9 h-9 rounded-lg object-cover border border-[#C89B3C]/60 shadow shrink-0 bg-[#0D3B2E] mt-0.5">
+                <div>
+                    <div class="font-extrabold text-white text-sm">{{ $labels['brand_name'] }}</div>
+                    <p class="text-slate-400 mt-1">
+                        {{ $labels['brand_tagline'] }} &bull; Dilayani melalui {{ $labels['sponsor'] }}:
+                        <strong class="text-amber-200">{{ $sponsor->name }} ({{ $sponsor->member_code }})</strong>
+                    </p>
+                </div>
             </div>
             <div class="flex flex-wrap gap-4 font-semibold">
                 <a href="{{ route('home') }}" class="hover:text-white">{{ $berandaNavLabel }}</a>
