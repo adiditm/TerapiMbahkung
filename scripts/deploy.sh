@@ -229,8 +229,11 @@ Options -Indexes
 EOF
 fi
 
-echo "==> [4/5] Packing bundle and generating one-shot remote deployer..."
+echo "==> [4/5] Packing bundle, hashing SHA-256, and splitting into HTTPS chunks..."
 (cd "$STAGING_DIR" && zip -rq "$STAGING_DIR/$BUNDLE_NAME" app public)
+BUNDLE_SHA256="$(shasum -a 256 "$STAGING_DIR/$BUNDLE_NAME" | awk '{print $1}')"
+mkdir -p "$STAGING_DIR/chunks"
+split -b 1536000 "$STAGING_DIR/$BUNDLE_NAME" "$STAGING_DIR/chunks/part_"
 
 php -f /dev/stdin -- "$DEPLOY_TOKEN" "$BUNDLE_NAME" "$REMOTE_APP_DIR" "$REMOTE_PUBLIC_DIR" "$RUN_SEED" "$STAGING_DIR/$DEPLOY_SCRIPT_NAME" <<'PHPEOF'
 <?php
@@ -254,6 +257,39 @@ $bundlePath = __DIR__ . '/' . __BUNDLE__;
 $appDir = __APP_DIR__;
 $publicDir = __PUBLIC_DIR__;
 $runSeed = __RUN_SEED__;
+$action = (string)($_GET['action'] ?? '');
+
+if ($action === 'chunk') {
+    $seq = (int)($_GET['seq'] ?? -1);
+    if ($seq < 0) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Invalid chunk seq']);
+        exit;
+    }
+    $data = file_get_contents('php://input');
+    if ($data === false) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Failed reading chunk body']);
+        exit;
+    }
+    $fp = fopen($bundlePath, $seq === 0 ? 'wb' : 'ab');
+    if ($fp === false) {
+        http_response_code(500);
+        echo json_encode(['ok' => false, 'error' => 'Failed opening bundle target']);
+        exit;
+    }
+    $written = fwrite($fp, $data);
+    fclose($fp);
+    echo json_encode(['ok' => true, 'seq' => $seq, 'written' => $written]);
+    exit;
+}
+
+if ($action !== 'apply') {
+    http_response_code(400);
+    echo json_encode(['ok' => false, 'error' => 'Invalid action']);
+    exit;
+}
+
 $extractTmp = sys_get_temp_dir() . '/tm_extract_' . bin2hex(random_bytes(4));
 
 function rrmdir(string $dir): void {
@@ -308,6 +344,16 @@ function copyTree(string $src, string $dst, array $preserveDirs = [], bool $clea
 $report = ['ok' => false, 'steps' => []];
 
 try {
+    $expectedSha = strtolower(trim((string)($_GET['sha256'] ?? '')));
+    if (!is_file($bundlePath)) {
+        throw new RuntimeException('Uploaded bundle zip missing');
+    }
+    $actualSha = strtolower((string)hash_file('sha256', $bundlePath));
+    if ($expectedSha === '' || !hash_equals($expectedSha, $actualSha)) {
+        throw new RuntimeException("Bundle SHA-256 mismatch (expected {$expectedSha}, got {$actualSha})");
+    }
+    $report['steps'][] = 'sha256_verified';
+
     if (!class_exists('ZipArchive')) {
         throw new RuntimeException('ZipArchive extension missing');
     }
@@ -318,6 +364,9 @@ try {
     mkdir($extractTmp, 0755, true);
     $zip->extractTo($extractTmp);
     $zip->close();
+    if (!is_file($extractTmp . '/app/vendor/autoload.php')) {
+        throw new RuntimeException('Extracted bundle is incomplete (missing vendor/autoload.php)');
+    }
     $report['steps'][] = 'bundle_extracted';
 
     // 1. Deploy app outside public_html (preserve storage logs/uploads if any)
@@ -331,7 +380,6 @@ try {
 
     // 2. Deploy public files (preserve .well-known, cgi-bin, php.ini, .user.ini, dev)
     $preservePublic = ['.well-known', 'cgi-bin', 'php.ini', '.user.ini', 'dev', basename(__FILE__), basename($bundlePath)];
-    // Clean old build assets before copying new build
     if (is_dir($publicDir . '/build')) {
         rrmdir($publicDir . '/build');
     }
@@ -386,19 +434,31 @@ $code = str_replace(
 file_put_contents($outPath, $code);
 PHPEOF
 
-echo "==> [5/5] Uploading bundle & running remote installer on $SITE_URL..."
+echo "==> [5/5] Uploading tiny deployer via FTPS, streaming HTTPS chunks, and applying on $SITE_URL..."
 lftp -u "${FTP_USER},${FTP_PASS}" -p "${FTP_PORT}" "ftp://${FTP_HOST}" -e "
+  set cmd:fail-exit yes;
   set net:timeout 15;
   set net:max-retries 2;
   set ssl:verify-certificate no;
   set ftp:ssl-allow yes;
   set ftp:ssl-protect-data no;
   set ftp:passive-mode true;
-  put ${STAGING_DIR}/${BUNDLE_NAME} -o ${FTP_PUBLIC_DIR}/${BUNDLE_NAME};
   put ${STAGING_DIR}/${DEPLOY_SCRIPT_NAME} -o ${FTP_PUBLIC_DIR}/${DEPLOY_SCRIPT_NAME};
   bye"
 
-RESP="$(curl -sS --connect-timeout 15 --max-time 180 -H "X-Deploy-Token: ${DEPLOY_TOKEN}" "${SITE_URL}/${DEPLOY_SCRIPT_NAME}")"
+SEQ=0
+TOTAL_CHUNKS=$(ls -1 "$STAGING_DIR"/chunks/part_* | wc -l | tr -d ' ')
+for chunk in "$STAGING_DIR"/chunks/part_*; do
+  echo "   -> Uploading chunk $((SEQ + 1))/${TOTAL_CHUNKS}..."
+  curl -fsS --connect-timeout 15 --max-time 60 -X POST \
+    -H "X-Deploy-Token: ${DEPLOY_TOKEN}" \
+    -H "Content-Type: application/octet-stream" \
+    --data-binary "@${chunk}" \
+    "${SITE_URL}/${DEPLOY_SCRIPT_NAME}?action=chunk&seq=${SEQ}" >/dev/null
+  SEQ=$((SEQ + 1))
+done
+
+RESP="$(curl -sS --connect-timeout 15 --max-time 180 -X POST -H "X-Deploy-Token: ${DEPLOY_TOKEN}" "${SITE_URL}/${DEPLOY_SCRIPT_NAME}?action=apply&sha256=${BUNDLE_SHA256}")"
 echo "Remote deploy response: $RESP"
 
 php -r '$d = json_decode($argv[1], true); if (!$d || empty($d["ok"])) { fwrite(STDERR, "Deploy failed!\n"); exit(1); }' "$RESP"
