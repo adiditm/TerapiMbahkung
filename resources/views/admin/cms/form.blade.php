@@ -4,9 +4,10 @@
 
 @section('content')
 <div
-    x-data="cmsWysiwygEditor(@js(old('content', $page->content ?? '')))"
+    x-data="cmsWysiwygEditor()"
     class="portal-card bg-white border border-[#C5E1E5] rounded-2xl p-6 shadow-sm space-y-5"
 >
+    <textarea x-ref="initialContent" class="hidden" aria-hidden="true">{{ old('content', $page->content ?? '') }}</textarea>
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <h1 class="text-lg font-extrabold text-[#063954]">Edit Halaman: {{ $page->nav_label }}</h1>

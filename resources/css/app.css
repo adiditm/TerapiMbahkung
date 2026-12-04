@@ -32,6 +32,10 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+[x-cloak] {
+    display: none !important;
+}
+
 .cms-prose {
     color: #1E293B;
     font-size: 0.975rem;
