@@ -7,9 +7,16 @@
 @theme {
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
 }
 
 :root {
+    --in-oklab: ;
+    --public-ivory: #FCFBF7;
+    --public-gold: #C89B3C;
+    --public-gold-light: #E5C77B;
+    --public-emerald: #0D3B2E;
+    --public-navy: #051E30;
     --brand-navy: #002B6B;
     --brand-royal: #003D99;
     --brand-blue: #0066CC;
@@ -23,6 +30,12 @@
     --surface-bg: #F4F7FB;
     --surface-card: #FFFFFF;
     --border-color: #DCE4F0;
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+    :root {
+        --in-oklab: in oklab;
+    }
 }
 
 body {
@@ -260,4 +273,98 @@ body {
     padding: 0.7rem 1rem;
     margin: 0.85rem 0;
     border-radius: 0 0.5rem 0.5rem 0;
+}
+
+/* ========================================================= */
+/* Public Storefront Luxury Theme                            */
+/* ========================================================= */
+.font-display {
+    font-family: var(--font-display);
+}
+
+.public-shell {
+    background-color: #E3EDE9;
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(200, 155, 60, 0.10), transparent 42%),
+        radial-gradient(circle at 88% 32%, rgba(13, 79, 68, 0.09), transparent 46%),
+        linear-gradient(180deg var(--in-oklab), #DCEAE6 0%, #E8F0ED 50%, #DCE8E5 100%);
+}
+
+.public-hero {
+    position: relative;
+    isolation: isolate;
+    background-color: #051E30;
+    background-image:
+        radial-gradient(circle at 76% 42%, rgba(200, 155, 60, 0.18), transparent 48%),
+        radial-gradient(circle at 18% 15%, rgba(15, 118, 110, 0.28), transparent 50%),
+        linear-gradient(135deg var(--in-oklab), #041826 0%, #072B3A 54%, #0D3B2E 100%);
+}
+
+.public-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.22;
+    background-image: radial-gradient(circle, rgba(226, 194, 117, 0.45) 1px, transparent 1.5px);
+    background-size: 26px 26px;
+}
+
+.public-card {
+    background-color: #FCFBF7;
+    border: 1px solid #CAD8D4;
+    border-top: 3px solid #C89B3C;
+    box-shadow:
+        0 1px 2px rgba(4, 24, 38, 0.05),
+        0 14px 32px -12px rgba(4, 24, 38, 0.14);
+}
+
+.public-dark-card {
+    background-color: #062438;
+    background-image: linear-gradient(155deg var(--in-oklab), #052031 0%, #093640 58%, #0D443B 100%);
+    border: 1px solid rgba(200, 155, 60, 0.42);
+    box-shadow:
+        0 2px 6px rgba(4, 24, 38, 0.16),
+        0 18px 36px -14px rgba(4, 24, 38, 0.34);
+}
+
+.public-warm-card {
+    background-color: #F6EFE0;
+    background-image: linear-gradient(160deg var(--in-oklab), #F8F3E6 0%, #F1E8D4 100%);
+    border: 1px solid #DDD0B4;
+}
+
+.public-shell .cms-prose h2 {
+    font-family: var(--font-display);
+    color: #062C3C;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid rgba(200, 155, 60, 0.35);
+}
+
+.public-shell .cms-prose h3 {
+    color: #0B4F4A;
+}
+
+.public-shell .cms-prose ul li::marker {
+    color: #0F766E;
+}
+
+.public-shell .cms-prose ol li::marker {
+    color: #9A7122;
+    font-weight: 700;
+}
+
+.public-shell .cms-prose blockquote {
+    background: linear-gradient(to right var(--in-oklab), #FBF4E4, #F6ECD6);
+    border-left: 4px solid #C89B3C;
+    color: #334155;
+}
+
+@media (forced-colors: active) {
+    .public-card,
+    .public-dark-card,
+    .public-warm-card {
+        border: 1px solid CanvasText;
+    }
 }
