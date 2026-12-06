@@ -118,21 +118,54 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Provider</label>
-                    <select name="wa_gateway_provider" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
-                        @foreach(['log' => 'Mode Simulasi (Log Lokal)', 'fonnte' => 'Fonnte', 'starsender' => 'Starsender', 'wablas' => 'Wablas'] as $k => $v)
+                    <select name="wa_gateway_provider" id="wa_gateway_provider" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+                        @foreach(['log' => 'Mode Simulasi (Log Lokal)', 'fonnte' => 'Fonnte', 'starsender' => 'Starsender', 'wablas' => 'Wablas', 'meta_cloud_api' => 'Meta WhatsApp Cloud API (Resmi)'] as $k => $v)
                             <option value="{{ $k }}" @selected(($values['wa_gateway_provider'] ?? 'log') === $k)>{{ $v }}</option>
                         @endforeach
                     </select>
                 </div>
+            </div>
+
+            <div data-wa-provider-panel="fonnte" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">API Token</label>
-                    <input name="wa_api_token" type="text" value="{{ old('wa_api_token', $values['wa_api_token'] ?? '') }}" placeholder="Kosong = simulasi" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Pengirim</label>
-                    <input name="wa_sender_number" type="text" value="{{ old('wa_sender_number', $values['wa_sender_number'] ?? '') }}" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Fonnte API Token</label>
+                    <input name="wa_fonnte_api_token" type="password" value="{{ old('wa_fonnte_api_token', $values['wa_fonnte_api_token'] ?? '') }}" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
                 </div>
             </div>
+
+            <div data-wa-provider-panel="starsender" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">StarSender API Token</label>
+                    <input name="wa_starsender_api_token" type="password" value="{{ old('wa_starsender_api_token', $values['wa_starsender_api_token'] ?? '') }}" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
+                </div>
+            </div>
+
+            <div data-wa-provider-panel="wablas" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Wablas API Token</label>
+                    <input name="wa_wablas_api_token" type="password" value="{{ old('wa_wablas_api_token', $values['wa_wablas_api_token'] ?? '') }}" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
+                </div>
+            </div>
+
+            <div data-wa-provider-panel="meta_cloud_api" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Meta Access Token</label>
+                    <input name="wa_meta_access_token" type="password" value="{{ old('wa_meta_access_token', $values['wa_meta_access_token'] ?? '') }}" autocomplete="new-password" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Meta Phone Number ID</label>
+                    <input name="wa_meta_phone_number_id" type="text" value="{{ old('wa_meta_phone_number_id', $values['wa_meta_phone_number_id'] ?? '') }}" placeholder="Contoh: 123456789012345" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Template Meta</label>
+                    <input name="wa_meta_template_name" type="text" value="{{ old('wa_meta_template_name', $values['wa_meta_template_name'] ?? '') }}" placeholder="aktivasi_terapi_mbahkung" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Bahasa Template Meta</label>
+                    <input name="wa_meta_template_language" type="text" value="{{ old('wa_meta_template_language', $values['wa_meta_template_language'] ?? 'id') }}" placeholder="id" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
+                </div>
+            </div>
+            <p data-wa-provider-panel="meta_cloud_api" class="text-[11px] text-slate-500">Gunakan permanent/system-user token dan template Meta yang disetujui dengan tepat satu parameter BODY: <code>{{ '{' }}{{ '{' }}1{{ '}' }}{{ '}' }}</code>. Pesan aktivasi di bawah akan dikirim sebagai nilai parameter tersebut.</p>
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Template Pesan WA Aktivasi</label>
                 <textarea name="wa_activation_template" rows="4" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-mono">{{ old('wa_activation_template', $values['wa_activation_template'] ?? '') }}</textarea>
@@ -172,4 +205,17 @@
         </button>
     </form>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const provider = document.getElementById('wa_gateway_provider');
+        const panels = document.querySelectorAll('[data-wa-provider-panel]');
+        const updatePanels = () => panels.forEach((panel) => {
+            panel.classList.toggle('hidden', panel.dataset.waProviderPanel !== provider.value);
+        });
+
+        provider.addEventListener('change', updatePanels);
+        updatePanels();
+    });
+</script>
 @endsection

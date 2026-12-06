@@ -7,6 +7,7 @@ use App\Models\RuleConfig;
 use App\Services\RuleConfigService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class RuleConfigController extends Controller
@@ -27,6 +28,8 @@ class RuleConfigController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
+        $provider = $request->input('wa_gateway_provider');
+
         $validated = $request->validate([
             'brand_name' => ['required', 'string', 'max:100'],
             'brand_tagline' => ['required', 'string', 'max:160'],
@@ -41,9 +44,14 @@ class RuleConfigController extends Controller
             'level_bonus_gen_5' => ['required', 'integer', 'min:0'],
             'max_daily_level_bonus' => ['required', 'integer', 'min:0'],
             'max_daily_level_omzet' => ['required', 'integer', 'min:0'],
-            'wa_gateway_provider' => ['required', 'in:log,fonnte,starsender,wablas'],
-            'wa_api_token' => ['nullable', 'string', 'max:255'],
-            'wa_sender_number' => ['nullable', 'string', 'max:32'],
+            'wa_gateway_provider' => ['required', 'in:log,fonnte,starsender,wablas,meta_cloud_api'],
+            'wa_fonnte_api_token' => [Rule::requiredIf($provider === 'fonnte'), 'nullable', 'string', 'max:255'],
+            'wa_starsender_api_token' => [Rule::requiredIf($provider === 'starsender'), 'nullable', 'string', 'max:255'],
+            'wa_wablas_api_token' => [Rule::requiredIf($provider === 'wablas'), 'nullable', 'string', 'max:255'],
+            'wa_meta_access_token' => [Rule::requiredIf($provider === 'meta_cloud_api'), 'nullable', 'string', 'max:1024'],
+            'wa_meta_phone_number_id' => [Rule::requiredIf($provider === 'meta_cloud_api'), 'nullable', 'string', 'max:64'],
+            'wa_meta_template_name' => [Rule::requiredIf($provider === 'meta_cloud_api'), 'nullable', 'string', 'max:512', 'regex:/^[a-z0-9_]+$/'],
+            'wa_meta_template_language' => [Rule::requiredIf($provider === 'meta_cloud_api'), 'nullable', 'string', 'max:16', 'regex:/^[a-z]{2}(_[A-Z]{2})?$/'],
             'wa_activation_template' => ['required', 'string'],
             'label_member' => ['required', 'string', 'max:60'],
             'label_sponsor' => ['required', 'string', 'max:60'],

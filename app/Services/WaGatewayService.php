@@ -4,10 +4,13 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Models\WaNotificationLog;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 class WaGatewayService
 {
+    private const META_CLOUD_API = 'meta_cloud_api';
+
     public function __construct(private readonly RuleConfigService $rules) {}
 
     public function sendActivationNotification(User $member, string $plainPassword): WaNotificationLog
@@ -38,7 +41,7 @@ class WaGatewayService
     {
         $normalizedPhone = PhoneNormalizer::normalize($phone);
         $provider = strtolower(trim((string) $this->rules->get('wa_gateway_provider', 'log')));
-        $token = trim((string) $this->rules->get('wa_api_token', ''));
+        $token = $this->tokenForProvider($provider);
 
         $log = WaNotificationLog::create([
             'user_id' => $userId,
@@ -80,6 +83,11 @@ class WaGatewayService
                         'phone' => $normalizedPhone,
                         'message' => $message,
                     ]),
+                self::META_CLOUD_API => $this->sendMetaCloudApiTemplate(
+                    $normalizedPhone,
+                    $message,
+                    $token,
+                ),
                 default => null,
             };
 
@@ -103,5 +111,53 @@ class WaGatewayService
         }
 
         return $log;
+    }
+
+    private function sendMetaCloudApiTemplate(string $phone, string $message, string $token): Response
+    {
+        $phoneNumberId = trim((string) $this->rules->get('wa_meta_phone_number_id', ''));
+        $templateName = trim((string) $this->rules->get('wa_meta_template_name', ''));
+        $templateLanguage = trim((string) $this->rules->get('wa_meta_template_language', 'id'));
+
+        if ($phoneNumberId === '' || $templateName === '') {
+            throw new \RuntimeException('Phone Number ID atau nama template Meta Cloud API belum diisi.');
+        }
+
+        $graphVersion = (string) config('services.meta_whatsapp.graph_version', 'v27.0');
+
+        return Http::acceptJson()
+            ->withToken($token)
+            ->connectTimeout(3)
+            ->timeout(10)
+            ->post("https://graph.facebook.com/{$graphVersion}/{$phoneNumberId}/messages", [
+                'messaging_product' => 'whatsapp',
+                'to' => $phone,
+                'type' => 'template',
+                'template' => [
+                    'name' => $templateName,
+                    'language' => ['code' => $templateLanguage],
+                    'components' => [
+                        [
+                            'type' => 'body',
+                            'parameters' => [
+                                ['type' => 'text', 'text' => $message],
+                            ],
+                        ],
+                    ],
+                ],
+            ]);
+    }
+
+    private function tokenForProvider(string $provider): string
+    {
+        $key = match ($provider) {
+            'fonnte' => 'wa_fonnte_api_token',
+            'starsender' => 'wa_starsender_api_token',
+            'wablas' => 'wa_wablas_api_token',
+            self::META_CLOUD_API => 'wa_meta_access_token',
+            default => null,
+        };
+
+        return $key === null ? '' : trim((string) $this->rules->get($key, ''));
     }
 }

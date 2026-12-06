@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'meta_whatsapp' => [
+        'graph_version' => env('META_WHATSAPP_GRAPH_VERSION', 'v27.0'),
+    ],
+
 ];
