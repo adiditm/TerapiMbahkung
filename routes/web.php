@@ -13,6 +13,7 @@ use App\Http\Controllers\Member\BonusController as MemberBonusController;
 use App\Http\Controllers\Member\DashboardController as MemberDashboardController;
 use App\Http\Controllers\Member\NetworkController as MemberNetworkController;
 use App\Http\Controllers\Member\ProfileController as MemberProfileController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\PublicCmsController;
 use App\Http\Controllers\PublicReplicaController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,10 @@ Route::get('/halaman/{slug}/download', [PublicCmsController::class, 'download'])
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.attempt');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/lupa-password', [PasswordResetController::class, 'showForgotForm'])->name('password.request');
+Route::post('/lupa-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
 
 // Member Area
 Route::prefix('member')
@@ -86,5 +91,5 @@ Route::prefix('admin')
 
 // Short Replica URL (must remain last)
 Route::get('/{member_code}', [PublicReplicaController::class, 'shortReplica'])
-    ->where('member_code', '^(?!admin|member|login|logout|ref|aktivasi|halaman|panduan-pdf|up|storage|build|images|favicon\.ico|robots\.txt)[A-Za-z0-9_-]{3,24}$')
+    ->where('member_code', '^(?!admin|member|login|logout|lupa-password|reset-password|ref|aktivasi|halaman|panduan-pdf|up|storage|build|images|favicon\.ico|robots\.txt)[A-Za-z0-9_-]{3,24}$')
     ->name('replica.short');

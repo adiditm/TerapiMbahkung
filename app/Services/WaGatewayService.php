@@ -37,6 +37,18 @@ class WaGatewayService
         return $this->dispatch($log->phone, $log->message, $log->user_id);
     }
 
+    public function sendPasswordResetLink(User $user, string $resetUrl, int $expiresMinutes = 60): WaNotificationLog
+    {
+        $brandName = (string) $this->rules->get('brand_name', 'Terapi Mbahkung');
+        $message = "Halo *{$user->name}*,\n\n"
+            ."Kami menerima permintaan reset kata sandi untuk akun *{$brandName}* (ID: *{$user->member_code}*).\n\n"
+            ."Silakan buka tautan berikut untuk membuat kata sandi baru (berlaku {$expiresMinutes} menit):\n"
+            ."{$resetUrl}\n\n"
+            .'Abaikan pesan ini jika Anda tidak merasa mengajukan permintaan reset kata sandi.';
+
+        return $this->dispatch($user->phone, $message, $user->id);
+    }
+
     public function dispatch(string $phone, string $message, ?int $userId = null): WaNotificationLog
     {
         $normalizedPhone = PhoneNormalizer::normalize($phone);

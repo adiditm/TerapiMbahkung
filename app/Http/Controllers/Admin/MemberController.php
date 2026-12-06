@@ -87,9 +87,16 @@ class MemberController extends Controller
 
     public function resetPassword(Request $request, User $user): RedirectResponse
     {
-        $newPass = 'TM'.random_int(100000, 999999);
-        $user->update(['password' => Hash::make($newPass)]);
+        $validated = $request->validateWithBag('passwordReset', [
+            'password' => ['required', 'string', 'min:6', 'max:64', 'confirmed'],
+        ], [
+            'password.required' => 'Masukkan kata sandi baru.',
+            'password.min' => 'Kata sandi baru minimal 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ]);
 
-        return back()->with('success', "Password {$user->member_code} berhasil direset menjadi: {$newPass}");
+        $user->update(['password' => Hash::make($validated['password'])]);
+
+        return back()->with('success', "Kata sandi {$user->member_code} berhasil diperbarui.");
     }
 }

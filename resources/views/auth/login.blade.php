@@ -16,6 +16,11 @@
         </div>
 
         <div class="p-6 sm:p-7">
+            @if(session('status'))
+                <div class="mb-4 rounded-xl bg-emerald-50 border border-emerald-300 px-4 py-3 text-sm font-medium text-emerald-900">
+                    {{ session('status') }}
+                </div>
+            @endif
             @if($errors->any())
                 <div class="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-800">
                     {{ $errors->first() }}
@@ -50,10 +55,15 @@
                     >
                 </div>
 
-                <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                    <input type="checkbox" name="remember" value="1" class="rounded border-[#C4D3CE] text-[#0F766E]">
-                    <span>Ingat sesi saya di perangkat ini</span>
-                </label>
+                <div class="flex items-center justify-between gap-2">
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="remember" value="1" class="rounded border-[#C4D3CE] text-[#0F766E]">
+                        <span>Ingat sesi saya di perangkat ini</span>
+                    </label>
+                    <a href="{{ route('password.request') }}" class="text-xs font-bold text-[#0B5E56] hover:underline">
+                        Lupa kata sandi?
+                    </a>
+                </div>
 
                 <button type="submit" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#116A4B] to-[#15803D] hover:brightness-110 text-white font-bold text-sm shadow-md transition cursor-pointer">
                     Masuk Sekarang
