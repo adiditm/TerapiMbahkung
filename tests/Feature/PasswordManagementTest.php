@@ -80,11 +80,13 @@ class PasswordManagementTest extends TestCase
         $member = User::where('member_code', 'TM-00001')->firstOrFail();
         $member->update(['email' => null]);
 
-        // /login exposes forgot-password link
+        // /login exposes forgot-password link and view-password eye toggle
         $this->get('/login')
             ->assertStatus(200)
             ->assertSee('Lupa kata sandi?')
-            ->assertSee(route('password.request'), false);
+            ->assertSee(route('password.request'), false)
+            ->assertSee('showPassword', false)
+            ->assertSee('Lihat kata sandi');
 
         // Unknown identity returns neutral status without creating token
         $this->from('/lupa-password')

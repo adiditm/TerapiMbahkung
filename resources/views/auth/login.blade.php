@@ -37,22 +37,44 @@
                         type="text"
                         required
                         autofocus
+                        autocomplete="username"
+                        spellcheck="false"
                         value="{{ old('identity') }}"
                         placeholder="TM-00001 / 0812xxx / email"
                         class="w-full rounded-xl border border-[#C4D3CE] bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
                     >
                 </div>
 
-                <div>
+                <div x-data="{ showPassword: false }">
                     <label for="password" class="block text-sm font-bold text-[#062C3C] mb-1">Kata Sandi</label>
-                    <input
-                        id="password"
-                        name="password"
-                        type="password"
-                        required
-                        autocomplete="current-password"
-                        class="w-full rounded-xl border border-[#C4D3CE] bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
-                    >
+                    <div class="relative">
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            :type="showPassword ? 'text' : 'password'"
+                            required
+                            autocomplete="current-password"
+                            class="w-full rounded-xl border border-[#C4D3CE] bg-white pl-3.5 pr-11 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+                        >
+                        <button
+                            type="button"
+                            @click="showPassword = !showPassword"
+                            :aria-pressed="showPassword.toString()"
+                            aria-label="Lihat kata sandi"
+                            :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
+                            :title="showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
+                            class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-[#062C3C] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded-r-xl cursor-pointer transition"
+                        >
+                            <svg x-show="!showPassword" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <svg x-show="showPassword" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.477 10.477a3 3 0 104.243 4.243m2.212-2.212A9.956 9.956 0 0121.542 12C20.268 7.943 16.478 5 12 5c-1.563 0-3.043.357-4.354.991M6.228 6.228A10.45 10.45 0 002.458 12c1.274 4.057 5.065 7 9.542 7 1.797 0 3.49-.474 4.948-1.304"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="flex items-center justify-between gap-2">
