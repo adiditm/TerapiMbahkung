@@ -204,4 +204,47 @@ class DirectSellCoreTest extends TestCase
         $this->actingAs($admin)->get('/admin/laporan/sponsor/export')->assertStatus(200)->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
         $this->actingAs($admin)->get('/admin/laporan/transfer/export')->assertStatus(200)->assertHeader('Content-Type', 'text/csv; charset=UTF-8');
     }
+
+    public function test_admin_rules_hides_level_two_plus_and_labels_gen_one_as_bonus_sponsor(): void
+    {
+        $admin = User::where('role', 'admin')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get('/admin/rules')
+            ->assertStatus(200)
+            ->assertSee('Bonus Sponsor (Rp)')
+            ->assertSee('name="level_bonus_gen_1"', false)
+            ->assertDontSee('Bonus Gen 1 (Rp)')
+            ->assertDontSee('Bonus Gen 2 (Rp)')
+            ->assertDontSee('Bonus Gen 3 (Rp)')
+            ->assertDontSee('Bonus Gen 4 (Rp)')
+            ->assertDontSee('Bonus Gen 5 (Rp)');
+
+        $values = app(RuleConfigService::class)->all();
+        $this->actingAs($admin)
+            ->from('/admin/rules')
+            ->put('/admin/rules', [
+                'brand_name' => $values['brand_name'],
+                'brand_tagline' => $values['brand_tagline'],
+                'company_root_code' => $values['company_root_code'],
+                'sponsor_bonus_amount' => $values['sponsor_bonus_amount'],
+                'admin_fee_percent' => $values['admin_fee_percent'],
+                'level_bonus_depth' => $values['level_bonus_depth'],
+                'level_bonus_gen_1' => 30000,
+                'max_daily_level_bonus' => $values['max_daily_level_bonus'],
+                'max_daily_level_omzet' => $values['max_daily_level_omzet'],
+                'wa_gateway_provider' => 'log',
+                'wa_activation_template' => $values['wa_activation_template'],
+                'label_member' => $values['label_member'],
+                'label_sponsor' => $values['label_sponsor'],
+                'label_sponsor_bonus' => $values['label_sponsor_bonus'],
+                'label_level_bonus' => $values['label_level_bonus'],
+                'label_network' => $values['label_network'],
+            ])
+            ->assertRedirect('/admin/rules')
+            ->assertSessionHas('success');
+
+        $this->assertSame('30000', RuleConfig::where('key', 'level_bonus_gen_1')->value('value'));
+        $this->assertSame('15000', RuleConfig::where('key', 'level_bonus_gen_2')->value('value'));
+    }
 }

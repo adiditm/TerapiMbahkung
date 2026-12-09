@@ -90,26 +90,15 @@
                     <input name="max_daily_level_omzet" type="number" min="0" value="{{ old('max_daily_level_omzet', $values['max_daily_level_omzet'] ?? 10000000) }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Bonus Gen 1 (Rp)</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Bonus Sponsor (Rp)</label>
                     <input name="level_bonus_gen_1" type="number" min="0" value="{{ old('level_bonus_gen_1', $values['level_bonus_gen_1'] ?? 25000) }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Bonus Gen 2 (Rp)</label>
-                    <input name="level_bonus_gen_2" type="number" min="0" value="{{ old('level_bonus_gen_2', $values['level_bonus_gen_2'] ?? 15000) }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Bonus Gen 3 (Rp)</label>
-                    <input name="level_bonus_gen_3" type="number" min="0" value="{{ old('level_bonus_gen_3', $values['level_bonus_gen_3'] ?? 10000) }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Bonus Gen 4 (Rp)</label>
-                    <input name="level_bonus_gen_4" type="number" min="0" value="{{ old('level_bonus_gen_4', $values['level_bonus_gen_4'] ?? 5000) }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Bonus Gen 5 (Rp)</label>
-                    <input name="level_bonus_gen_5" type="number" min="0" value="{{ old('level_bonus_gen_5', $values['level_bonus_gen_5'] ?? 5000) }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
-                </div>
             </div>
+            {{-- Level 2+ hidden for now; preserved in hidden inputs so stored values remain intact --}}
+            <input type="hidden" name="level_bonus_gen_2" value="{{ old('level_bonus_gen_2', $values['level_bonus_gen_2'] ?? 15000) }}">
+            <input type="hidden" name="level_bonus_gen_3" value="{{ old('level_bonus_gen_3', $values['level_bonus_gen_3'] ?? 10000) }}">
+            <input type="hidden" name="level_bonus_gen_4" value="{{ old('level_bonus_gen_4', $values['level_bonus_gen_4'] ?? 5000) }}">
+            <input type="hidden" name="level_bonus_gen_5" value="{{ old('level_bonus_gen_5', $values['level_bonus_gen_5'] ?? 5000) }}">
         </div>
 
         <!-- 4. WA Gateway -->

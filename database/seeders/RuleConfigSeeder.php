@@ -128,7 +128,7 @@ class RuleConfigSeeder extends Seeder
                 'value' => '25000',
                 'type' => 'integer',
                 'group' => 'level_bonus',
-                'label' => 'Bonus Generasi 1 (Rp)',
+                'label' => 'Bonus Sponsor (Rp)',
                 'description' => 'Komisi level untuk sponsor langsung (Gen 1).',
             ],
             [

@@ -38,10 +38,10 @@ class RuleConfigController extends Controller
             'admin_fee_percent' => ['required', 'integer', 'min:0', 'max:50'],
             'level_bonus_depth' => ['required', 'integer', 'min:1', 'max:10'],
             'level_bonus_gen_1' => ['required', 'integer', 'min:0'],
-            'level_bonus_gen_2' => ['required', 'integer', 'min:0'],
-            'level_bonus_gen_3' => ['required', 'integer', 'min:0'],
-            'level_bonus_gen_4' => ['required', 'integer', 'min:0'],
-            'level_bonus_gen_5' => ['required', 'integer', 'min:0'],
+            'level_bonus_gen_2' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'level_bonus_gen_3' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'level_bonus_gen_4' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'level_bonus_gen_5' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'max_daily_level_bonus' => ['required', 'integer', 'min:0'],
             'max_daily_level_omzet' => ['required', 'integer', 'min:0'],
             'wa_gateway_provider' => ['required', 'in:log,fonnte,starsender,wablas,meta_cloud_api'],
@@ -59,6 +59,12 @@ class RuleConfigController extends Controller
             'label_level_bonus' => ['required', 'string', 'max:80'],
             'label_network' => ['required', 'string', 'max:80'],
         ]);
+
+        foreach (['level_bonus_gen_2', 'level_bonus_gen_3', 'level_bonus_gen_4', 'level_bonus_gen_5'] as $hiddenLevelKey) {
+            if (! array_key_exists($hiddenLevelKey, $validated) || $validated[$hiddenLevelKey] === null) {
+                unset($validated[$hiddenLevelKey]);
+            }
+        }
 
         $validated['company_root_code'] = strtoupper(trim($validated['company_root_code']));
         $validated['feature_level_bonus_enabled'] = $request->boolean('feature_level_bonus_enabled') ? '1' : '0';
