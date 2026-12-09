@@ -76,25 +76,19 @@
         <!-- 3. Prepared Level Bonus Settings -->
         <div class="border border-[#DCE4F0] rounded-xl p-4 space-y-3">
             <h2 class="text-sm font-extrabold text-[#002B6B]">Konfigurasi Bonus Level / Generasi (Siap Pakai Saat Diaktifkan)</h2>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Kedalaman Generasi</label>
                     <input name="level_bonus_depth" type="number" min="1" max="10" value="{{ old('level_bonus_depth', $values['level_bonus_depth'] ?? 5) }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Max Bonus Level / Hari (Rp)</label>
-                    <input name="max_daily_level_bonus" type="number" min="0" value="{{ old('max_daily_level_bonus', $values['max_daily_level_bonus'] ?? 1000000) }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">Max Omzet Level / Hari (Rp)</label>
-                    <input name="max_daily_level_omzet" type="number" min="0" value="{{ old('max_daily_level_omzet', $values['max_daily_level_omzet'] ?? 10000000) }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Bonus Sponsor (Rp)</label>
                     <input name="level_bonus_gen_1" type="number" min="0" value="{{ old('level_bonus_gen_1', $values['level_bonus_gen_1'] ?? 25000) }}" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono">
                 </div>
             </div>
-            {{-- Level 2+ hidden for now; preserved in hidden inputs so stored values remain intact --}}
+            {{-- Daily caps & Level 2+ hidden for now; preserved in hidden inputs so stored values remain intact --}}
+            <input type="hidden" name="max_daily_level_bonus" value="{{ old('max_daily_level_bonus', $values['max_daily_level_bonus'] ?? 1000000) }}">
+            <input type="hidden" name="max_daily_level_omzet" value="{{ old('max_daily_level_omzet', $values['max_daily_level_omzet'] ?? 10000000) }}">
             <input type="hidden" name="level_bonus_gen_2" value="{{ old('level_bonus_gen_2', $values['level_bonus_gen_2'] ?? 15000) }}">
             <input type="hidden" name="level_bonus_gen_3" value="{{ old('level_bonus_gen_3', $values['level_bonus_gen_3'] ?? 10000) }}">
             <input type="hidden" name="level_bonus_gen_4" value="{{ old('level_bonus_gen_4', $values['level_bonus_gen_4'] ?? 5000) }}">

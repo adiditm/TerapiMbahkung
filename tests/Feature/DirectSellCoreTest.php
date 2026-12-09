@@ -214,6 +214,8 @@ class DirectSellCoreTest extends TestCase
             ->assertStatus(200)
             ->assertSee('Bonus Sponsor (Rp)')
             ->assertSee('name="level_bonus_gen_1"', false)
+            ->assertDontSee('Max Bonus Level / Hari (Rp)')
+            ->assertDontSee('Max Omzet Level / Hari (Rp)')
             ->assertDontSee('Bonus Gen 1 (Rp)')
             ->assertDontSee('Bonus Gen 2 (Rp)')
             ->assertDontSee('Bonus Gen 3 (Rp)')
@@ -231,8 +233,6 @@ class DirectSellCoreTest extends TestCase
                 'admin_fee_percent' => $values['admin_fee_percent'],
                 'level_bonus_depth' => $values['level_bonus_depth'],
                 'level_bonus_gen_1' => 30000,
-                'max_daily_level_bonus' => $values['max_daily_level_bonus'],
-                'max_daily_level_omzet' => $values['max_daily_level_omzet'],
                 'wa_gateway_provider' => 'log',
                 'wa_activation_template' => $values['wa_activation_template'],
                 'label_member' => $values['label_member'],
@@ -245,6 +245,8 @@ class DirectSellCoreTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame('30000', RuleConfig::where('key', 'level_bonus_gen_1')->value('value'));
+        $this->assertSame('1000000', RuleConfig::where('key', 'max_daily_level_bonus')->value('value'));
+        $this->assertSame('10000000', RuleConfig::where('key', 'max_daily_level_omzet')->value('value'));
         $this->assertSame('15000', RuleConfig::where('key', 'level_bonus_gen_2')->value('value'));
     }
 }

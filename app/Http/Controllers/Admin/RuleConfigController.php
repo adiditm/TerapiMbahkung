@@ -42,8 +42,8 @@ class RuleConfigController extends Controller
             'level_bonus_gen_3' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'level_bonus_gen_4' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'level_bonus_gen_5' => ['sometimes', 'nullable', 'integer', 'min:0'],
-            'max_daily_level_bonus' => ['required', 'integer', 'min:0'],
-            'max_daily_level_omzet' => ['required', 'integer', 'min:0'],
+            'max_daily_level_bonus' => ['sometimes', 'nullable', 'integer', 'min:0'],
+            'max_daily_level_omzet' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'wa_gateway_provider' => ['required', 'in:log,fonnte,starsender,wablas,meta_cloud_api'],
             'wa_fonnte_api_token' => [Rule::requiredIf($provider === 'fonnte'), 'nullable', 'string', 'max:255'],
             'wa_starsender_api_token' => [Rule::requiredIf($provider === 'starsender'), 'nullable', 'string', 'max:255'],
@@ -60,7 +60,14 @@ class RuleConfigController extends Controller
             'label_network' => ['required', 'string', 'max:80'],
         ]);
 
-        foreach (['level_bonus_gen_2', 'level_bonus_gen_3', 'level_bonus_gen_4', 'level_bonus_gen_5'] as $hiddenLevelKey) {
+        foreach ([
+            'max_daily_level_bonus',
+            'max_daily_level_omzet',
+            'level_bonus_gen_2',
+            'level_bonus_gen_3',
+            'level_bonus_gen_4',
+            'level_bonus_gen_5',
+        ] as $hiddenLevelKey) {
             if (! array_key_exists($hiddenLevelKey, $validated) || $validated[$hiddenLevelKey] === null) {
                 unset($validated[$hiddenLevelKey]);
             }
