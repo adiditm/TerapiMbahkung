@@ -36,7 +36,7 @@ class RuleConfigController extends Controller
             'company_root_code' => ['required', 'string', 'max:32'],
             'sponsor_bonus_amount' => ['required', 'integer', 'min:0'],
             'admin_fee_percent' => ['required', 'integer', 'min:0', 'max:50'],
-            'level_bonus_depth' => ['required', 'integer', 'min:1', 'max:10'],
+            'level_bonus_depth' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:10'],
             'level_bonus_gen_1' => ['required', 'integer', 'min:0'],
             'level_bonus_gen_2' => ['sometimes', 'nullable', 'integer', 'min:0'],
             'level_bonus_gen_3' => ['sometimes', 'nullable', 'integer', 'min:0'],
@@ -61,6 +61,7 @@ class RuleConfigController extends Controller
         ]);
 
         foreach ([
+            'level_bonus_depth',
             'max_daily_level_bonus',
             'max_daily_level_omzet',
             'level_bonus_gen_2',
